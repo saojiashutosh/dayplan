@@ -38,6 +38,7 @@ button.go{background:var(--acc);color:var(--on);border-color:var(--acc)}
 .ses .check{flex:none;width:46px;height:46px;border-radius:50%;padding:0;border:2px solid var(--c);font-size:20px}
 .ses.done .check{background:var(--c);color:#fff}.ses.done .t{text-decoration:line-through;color:var(--mut)}.ses.skip .body,.ses.skip .time{opacity:.45}
 .link{background:none;border:0;min-height:28px;padding:0 6px;font-size:13px;color:var(--mut);text-decoration:underline}
+.tasks{margin-top:8px;display:grid;gap:2px}.task{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--ink);padding:6px 0;border-top:1px solid var(--line)}.task input{width:20px;height:20px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--acc)}.task input:checked+span{text-decoration:line-through;color:var(--mut)}summary{cursor:pointer}.sub{margin-top:14px;font-size:13px}
 .empty{text-align:center;padding:26px 16px;color:var(--mut)}
 #fab{position:fixed;right:max(16px,calc(50% - 284px));bottom:calc(82px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;font-size:30px;box-shadow:0 8px 20px #0004;z-index:3}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:4}
@@ -61,7 +62,7 @@ form{display:grid;gap:12px}label{font-size:13px;font-weight:600;color:var(--mut)
 <section id="today">
   <div class="row between" style="margin-top:18px"><button class="arrow" id="prev" aria-label="Previous week">‹</button><h2 id="month"></h2><button class="arrow" id="next" aria-label="Next week">›</button></div>
   <div id="week"></div><h2 id="date"></h2>
-  <div class="card" id="focus" hidden></div><div id="list"></div>
+  <button id="missed" style="width:100%;margin-bottom:10px" hidden></button><div class="card" id="focus" hidden></div><div id="list"></div>
 </section>
 <section id="ses" hidden>
   <h2 id="formHead">Add a session</h2>
@@ -78,6 +79,7 @@ form{display:grid;gap:12px}label{font-size:13px;font-weight:600;color:var(--mut)
   <h2>Your sessions</h2><div id="tpl"></div>
 </section>
 <section id="plan" hidden>
+  <div id="syl" hidden><h2>Your syllabus</h2><div class="row" id="tracks" style="margin-bottom:10px"></div><div id="weeksList"></div></div>
   <h2>Weekly focus</h2>
   <form id="pForm" class="card"><label>Week starting<input id="pFrom" type="date" required></label><label>Focus for the week<textarea id="pText" rows="3" required></textarea></label><button class="go">Save focus</button></form>
   <div id="planList"></div>
@@ -100,7 +102,7 @@ form{display:grid;gap:12px}label{font-size:13px;font-weight:600;color:var(--mut)
 </section>
 </main>
 <button class="go" id="fab" aria-label="Add session">+</button>
-<nav><button data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Today</button><button data-tab="ses"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Sessions</button><button data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg>Plan</button><button data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg>Learnings</button><button data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg>More</button></nav>
+<nav><button data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Today</button><button data-tab="ses"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Sessions</button><button data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg>Syllabus</button><button data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg>Learnings</button><button data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg>More</button></nav>
 <div id="banner" hidden role="alert"><div class="t" id="bText"></div><button id="stop">Stop</button></div>
 <script src="app.js"></script>
 </body>
