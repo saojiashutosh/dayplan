@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DayPlan</title>
+<meta name="theme-color" content="#0b7a6f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#eef3f2;--card:#fff;--ink:#12302f;--mut:#56706e;--line:#cfdcda;--acc:#0b7a6f;--on:#fff;--warn:#a4540a;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1918;--card:#132625;--ink:#e3efed;--mut:#93aeab;--line:#284341;--acc:#4cc9b8;--on:#06201d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
+header,nav,main{max-width:640px;margin:0 auto;padding:0 16px}h1{font-size:30px;margin:14px 0 2px;line-height:1.1;overflow-wrap:anywhere}h2{font-size:18px;margin:20px 0 8px}
+.mut{color:var(--mut);font-size:13px}nav{display:flex;gap:4px;position:sticky;top:0;background:var(--bg);padding-top:8px;padding-bottom:8px}nav button{flex:1;padding:9px 2px}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+button,input,select,textarea,.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+button,.file{cursor:pointer;font-weight:500}button.go{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;overflow-wrap:anywhere}
+.ses{border-left:5px solid var(--c)}.done .t{text-decoration:line-through;color:var(--mut)}.skip{opacity:.55}.t{font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+form{display:grid;gap:8px}label{font-size:13px;color:var(--mut);display:grid;gap:3px}input,select,textarea{width:100%;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#days{display:flex;gap:4px;flex-wrap:wrap}#days label{display:flex;align-items:center;color:var(--ink)}#days input{width:auto}
+#banner{position:fixed;left:12px;right:12px;bottom:12px;background:var(--warn);color:#fff;border-radius:12px;padding:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 id="count">DayPlan</h1><div class="mut" id="stats"></div></header>
+<nav><button data-tab="today">Today</button><button data-tab="ses">Sessions</button><button data-tab="plan">Plan</button><button data-tab="log">Learnings</button><button data-tab="more">More</button></nav>
+<main>
+<section id="today">
+  <div class="row between"><button id="prev" aria-label="Previous day">‹</button><h2 id="date"></h2><button id="next" aria-label="Next day">›</button></div>
+  <div class="card" id="focus" hidden></div><div id="list"></div>
+  <button class="go" id="quick">+ Add session</button>
+</section>
+<section id="ses" hidden>
+  <h2 id="formHead">Add a session</h2>
+  <form id="sForm" class="card">
+    <label>Name<input id="sName" required maxlength="80"></label>
+    <div class="two"><label>Area (type your own)<input id="sArea" list="areas" placeholder="Study" maxlength="30"></label><label>Repeats<select id="sRepeat"><option value="weekly">Every week</option><option value="once">Only once</option></select></label></div>
+    <datalist id="areas"></datalist>
+    <div class="two"><label>Start time<input id="sTime" type="time" required></label><label>Minutes<input id="sDur" type="number" min="5" max="720" required></label></div>
+    <div id="days"></div>
+    <label id="dateWrap">Date<input id="sDate" type="date"></label>
+    <div class="row"><button class="go">Save session</button><button type="button" id="clear">Clear</button></div>
+    <div class="mut" id="formMsg"></div>
+  </form>
+  <h2>Your sessions</h2><div id="tpl"></div>
+</section>
+<section id="plan" hidden>
+  <h2>Weekly focus</h2>
+  <form id="pForm" class="card"><label>Week starting<input id="pFrom" type="date" required></label><label>Focus for the week<textarea id="pText" rows="3" required></textarea></label><button class="go">Save focus</button></form>
+  <div id="planList"></div>
+</section>
+<section id="log" hidden>
+  <h2>What did you learn?</h2>
+  <form id="lForm" class="card"><label>Topic<input id="lTopic" required maxlength="100"></label><label>Notes, mistakes, what to revisit<textarea id="lText" rows="3"></textarea></label><button class="go">Save learning</button></form>
+  <input id="search" placeholder="Search learnings" aria-label="Search learnings"><div id="logList" style="margin-top:8px"></div>
+</section>
+<section id="more" hidden>
+  <h2>Your goal</h2>
+  <form id="gForm" class="card"><label>Goal<input id="gName" placeholder="New job" maxlength="60"></label><label>Target date<input id="gDate" type="date"></label><button class="go">Save goal</button></form>
+  <h2>Vacations and days off</h2>
+  <form id="vForm" class="card"><div class="two"><label>From<input id="vFrom" type="date" required></label><label>To<input id="vTo" type="date" required></label></div><label>Reason<input id="vWhy" maxlength="60"></label><button class="go">Add vacation</button></form>
+  <div id="vacList"></div>
+  <h2>Alarms</h2>
+  <div class="card"><div class="row"><button id="arm">Turn on alarm sound</button><button id="ics">Export 28 days to calendar</button></div><p class="mut" id="alarmMsg">The alarm sound works only while DayPlan is open. For reminders when it's closed, open the exported file with your calendar app. It skips vacations.</p></div>
+  <h2>Backup</h2>
+  <div class="card"><div class="row"><button id="export">Save backup file</button><label class="file">Restore from file<input id="import" type="file" accept=".json,application/json" hidden></label></div><p class="mut" id="backupMsg">Your data is stored only on this phone. Clearing browser data or removing the app can erase it, so save a backup now and then.</p></div>
+</section>
+</main>
+<div id="banner" hidden role="alert"><div class="t" id="bText"></div><button id="stop">Stop</button></div>
+<script src="app.js"></script>
+</body>
+</html>
