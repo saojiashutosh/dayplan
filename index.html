@@ -4,65 +4,89 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DayPlan</title>
-<meta name="theme-color" content="#0b7a6f">
+<meta name="theme-color" content="#14152a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f3f6f6;--card:#fff;--ink:#102a29;--mut:#5d7473;--line:#e0e9e8;--acc:#0b7a6f;--soft:#e2f1ef;--on:#fff;--warn:#a4540a;--hero1:#0b7a6f;--hero2:#0f4f57;--sh:0 1px 2px #0b2a2912,0 4px 14px #0b2a290d;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1515;--card:#132221;--ink:#e6f1ef;--mut:#90aaa7;--line:#243a38;--acc:#4cc9b8;--soft:#17332f;--on:#05201c;--hero1:#12655c;--hero2:#0d3a41;--sh:none;color-scheme:dark}}
+:root{--bg:#14152a;--card:#1d1f3a;--ink:#e9e9f7;--mut:#a3a5c6;--line:#2e3054;--acc:#aab2ff;--soft:#282a4d;--on:#171833;--warn:#8a5a86;--sh:none;color-scheme:dark}
+:root[data-theme=light]{--bg:#f4f3fb;--card:#fff;--ink:#2b2d4a;--mut:#6c6f8e;--line:#e8e7f3;--acc:#5b63b7;--soft:#ecebfa;--on:#fff;--warn:#8a5a86;--sh:0 8px 24px #3b3d7a12;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 calc(160px + env(safe-area-inset-bottom))}
-header,main{max-width:600px;margin:0 auto;padding:0 16px}
-.hero{margin-top:12px;padding:18px;border-radius:22px;color:#fff;background:linear-gradient(135deg,var(--hero1),var(--hero2));display:flex;gap:14px;align-items:center;justify-content:space-between}
-h1{font-size:24px;margin:0 0 6px;line-height:1.15;overflow-wrap:anywhere}#stats{font-size:13px;opacity:.85}
-#ring{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--p,0)*1%),#ffffff33 0)}
-#ring span{width:60px;height:60px;border-radius:50%;background:var(--hero2);display:grid;place-items:center;font-weight:700;font-size:15px}
-h2{font-size:17px;margin:22px 2px 10px}.mut{color:var(--mut);font-size:13px}
-button,input,select,textarea,.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 calc(108px + env(safe-area-inset-bottom))}
+header,main{max-width:600px;margin:0 auto;padding:0 18px}
+h1,h2,#greet{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+.hero{position:relative;overflow:hidden;margin-top:12px;padding:22px 20px 74px;border-radius:30px;color:#2b2d4a;background:linear-gradient(180deg,#ffd9c7,#e9d5f5 55%,#d6e4fb);display:flex;gap:12px;justify-content:space-between;align-items:flex-start;box-shadow:var(--sh)}
+.hero[data-time=day]{background:linear-gradient(180deg,#c5e3fb,#d9f0ef 60%,#e8f6e6)}
+.hero[data-time=evening]{background:linear-gradient(180deg,#d9ccf5,#f6cfdc 60%,#ffe0c4)}
+.hero[data-time=night]{background:linear-gradient(180deg,#232753,#3b3f79 60%,#565a9a);color:#f1f0ff}
+.hero>*{position:relative;z-index:1}.hero svg.sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:96px;z-index:0}
+.sun{fill:#fff3c4}.h1{fill:#ffffff80}.h2{fill:#8fb8a866}.h3{fill:#6f9f9466}.stars{fill:#fff;opacity:0}
+[data-time=night] .sun{fill:#e8e6ff}[data-time=night] .h1{fill:#ffffff14}[data-time=night] .stars{opacity:.8}
+#greet{font-size:14px;font-weight:600;opacity:.75}h1{font-size:25px;margin:2px 0 6px;line-height:1.2;overflow-wrap:anywhere}#stats{font-size:13px;opacity:.75}
+#ring{flex:none;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#5b63b7 calc(var(--p,0)*1%),#ffffffb0 0)}
+#ring span{width:60px;height:60px;border-radius:50%;background:#fff;color:#2b2d4a;display:grid;place-items:center;font-weight:700;font-size:15px}
+#line{margin:14px 6px 0;text-align:center;color:var(--mut);font-size:14px}
+h2{font-size:18px;margin:24px 4px 12px}.mut{color:var(--mut);font-size:13px}
+button,input,select,textarea,.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 15px;min-height:46px}
 input,select,textarea{width:100%;min-width:0;background:var(--bg)}
-button,.file{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+button,.file{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s,background .25s}button:active{transform:scale(.95)}
 button.go{background:var(--acc);color:var(--on);border-color:var(--acc)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--sh);overflow-wrap:anywhere}
+.card{background:var(--card);border-radius:24px;padding:16px;margin-bottom:12px;box-shadow:var(--sh);border:1px solid var(--line);overflow-wrap:anywhere}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between;flex-wrap:nowrap}.t{font-weight:650}
-.card>button,.actions button{min-height:36px;padding:6px 12px;font-size:13px}.actions{margin-top:10px}
-#month{font-size:17px;margin:0}.arrow{width:44px;padding:0;border-radius:50%}
-#week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}
-#week button{flex-direction:column;padding:8px 0;font-size:11px;color:var(--mut);line-height:1.3}
-#week b{font-size:16px;color:var(--ink)}#week i{width:5px;height:5px;border-radius:50%;margin-top:3px}
-#week i.has{background:var(--c,var(--acc))}#week button.today{border-color:var(--acc)}
-#week button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}#week button[aria-pressed=true] b{color:var(--on)}#week button[aria-pressed=true] i.has{background:var(--on)}
-#focus{background:var(--soft);border-color:transparent;box-shadow:none}
-.ses{display:flex;gap:12px;align-items:center}.ses .time{flex:none;width:48px;font-weight:700;font-variant-numeric:tabular-nums}
-.ses .body{flex:1;min-width:0}.chip{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;margin-right:6px;background:color-mix(in srgb,var(--c) 18%,transparent)}
-.ses .check{flex:none;width:46px;height:46px;border-radius:50%;padding:0;border:2px solid var(--c);font-size:20px}
-.ses.done .check{background:var(--c);color:#fff}.ses.done .t{text-decoration:line-through;color:var(--mut)}.ses.skip .body,.ses.skip .time{opacity:.45}
-.link{background:none;border:0;min-height:28px;padding:0 6px;font-size:13px;color:var(--mut);text-decoration:underline}
-.tasks{margin-top:8px;display:grid;gap:2px}.task{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--ink);padding:6px 0;border-top:1px solid var(--line)}.task input{width:20px;height:20px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--acc)}.task input:checked+span{text-decoration:line-through;color:var(--mut)}summary{cursor:pointer}.sub{margin-top:14px;font-size:13px}
-.empty{text-align:center;padding:26px 16px;color:var(--mut)}
-#fab{position:fixed;right:max(16px,calc(50% - 284px));bottom:calc(82px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;font-size:30px;box-shadow:0 8px 20px #0004;z-index:3}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:4}
-nav button{flex:1;max-width:110px;flex-direction:column;gap:2px;border:0;background:none;padding:6px 0;font-size:11px;color:var(--mut)}
-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;padding:0}
+.card>button,.actions button{min-height:36px;padding:6px 13px;font-size:13px}.actions{margin-top:10px}
+#month{font-size:16px;margin:0}.arrow{width:42px;min-height:42px;padding:0;border-radius:50%;border:0;background:var(--soft)}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}
+#week button{flex-direction:column;padding:8px 0;font-size:11px;color:var(--mut);line-height:1.35;border:0;background:none;border-radius:22px}
+#week b{font-size:16px;color:var(--ink)}#week i{width:5px;height:5px;border-radius:50%;margin-top:4px}
+#week i.has{background:var(--acc);opacity:.55}#week button.today{background:var(--soft)}
+#week button[aria-pressed=true]{background:var(--acc);color:var(--on)}#week button[aria-pressed=true] b{color:var(--on)}#week button[aria-pressed=true] i.has{background:var(--on);opacity:1}
+#focus{background:var(--soft);border-color:transparent;box-shadow:none;text-align:center}
+.ses{display:flex;gap:12px;align-items:center}.ses .time{flex:none;width:46px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
+.ses .body{flex:1;min-width:0}.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;margin-right:6px;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.ses .check{flex:none;width:46px;height:46px;border-radius:50%;padding:0;border:2px solid color-mix(in srgb,var(--c) 45%,transparent);font-size:20px}
+.ses.done .check{background:var(--c);border-color:var(--c);color:#fff;animation:pop .35s}.ses.done .t{color:var(--mut)}.ses.skip .body,.ses.skip .time{opacity:.45}
+@keyframes pop{50%{transform:scale(1.18)}}
+.link{background:none;border:0;min-height:28px;padding:0 6px;font-size:13px;color:var(--mut)}
+.fold{margin-top:12px;background:var(--soft);border-radius:18px;padding:0 14px}
+summary{cursor:pointer;padding:11px 0;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}details[open]>summary::after{transform:rotate(225deg)}
+.tasks{display:grid;padding-bottom:6px}.task{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--ink);padding:10px 0;border-top:1px solid var(--line)}
+.task input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--acc)}.task input:checked~span{color:var(--mut);text-decoration:line-through}
+.task em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--mut)}
+.sub{margin-top:14px;font-size:13px}
+.empty{text-align:center;padding:30px 16px;color:var(--mut)}
+.party{background:var(--soft);text-align:center;border-color:transparent}
+#missed{width:100%;margin-bottom:12px;border:0;background:none;color:var(--mut);font-weight:500;font-size:13px;text-decoration:underline}
+#fab{width:100%;background:none;border:1.5px dashed var(--line);color:var(--acc)}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:flex;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:6px;box-shadow:0 8px 28px #2b2d4a24;z-index:4}
+nav button{flex:1;flex-direction:column;gap:2px;border:0;background:none;padding:6px 0;font-size:11px;color:var(--mut);border-radius:22px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-selected=true]{color:var(--acc);background:var(--soft)}
-form{display:grid;gap:12px}label{font-size:13px;font-weight:600;color:var(--mut);display:grid;gap:5px}
+form{display:grid;gap:13px}label{font-size:13px;font-weight:600;color:var(--mut);display:grid;gap:5px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}#days label{display:block;position:relative}
 #days input{position:absolute;opacity:0;width:100%;height:100%;margin:0;min-height:0}
-#days span{display:grid;place-items:center;height:42px;border:1px solid var(--line);border-radius:12px;font-size:12px}
-#days input:checked+span{background:var(--acc);border-color:var(--acc);color:var(--on)}#days input:focus-visible+span{outline:2px solid var(--acc)}
-.now{border:2px solid var(--acc)}
-#banner{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--warn);color:#fff;border-radius:18px;padding:16px;z-index:6}#banner button{color:#102a29;background:#fff;margin-top:8px}
+#days span{display:grid;place-items:center;height:42px;border-radius:21px;background:var(--bg);font-size:12px}
+#days input:checked+span{background:var(--acc);color:var(--on)}#days input:focus-visible+span{outline:2px solid var(--acc)}
+.now{border:2px solid var(--acc)}section:not([hidden]){animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+#banner{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));background:var(--warn);color:#fff;border-radius:24px;padding:18px;z-index:6}#banner button{color:#2b2d4a;background:#fff;margin-top:8px}
 [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* deeper skies in dark */
+:root:not([data-theme=light]) .hero{color:#f1f0ff;background:linear-gradient(180deg,#4a3a63,#4f4677 55%,#3f4f7d)}
+:root:not([data-theme=light]) .hero[data-time=day]{background:linear-gradient(180deg,#2c4a74,#2f5a6b 60%,#35605a)}
+:root:not([data-theme=light]) .hero[data-time=evening]{background:linear-gradient(180deg,#3d3566,#6a4266 60%,#7a5257)}
+:root:not([data-theme=light]) .hero[data-time=night]{background:linear-gradient(180deg,#232753,#3b3f79 60%,#565a9a)}
+:root:not([data-theme=light]) .h1{fill:#ffffff14}
 </style>
 </head>
 <body>
-<header><div class="hero"><div><h1 id="count">DayPlan</h1><div id="stats"></div></div><div id="ring" role="img"><span id="pct"></span></div></div></header>
+<header><div class="hero" id="hero"><svg class="sky" viewBox="0 0 400 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="stars"><circle cx="40" cy="12" r="1.4"/><circle cx="130" cy="30" r="1"/><circle cx="220" cy="8" r="1.2"/><circle cx="350" cy="22" r="1.4"/></g><circle class="sun" cx="318" cy="50" r="22"/><path class="h1" d="M0 62Q60 34 130 60T270 56T400 50V96H0Z"/><path class="h2" d="M0 78Q90 50 190 76T400 66V96H0Z"/><path class="h3" d="M0 90Q110 68 220 88T400 82V96H0Z"/></svg><div><div id="greet"></div><h1 id="count">DayPlan</h1><div id="stats"></div></div><div id="ring" role="img"><span id="pct"></span></div></div><div id="line"></div></header>
 <main>
 <section id="today">
   <div class="row between" style="margin-top:18px"><button class="arrow" id="prev" aria-label="Previous week">‹</button><h2 id="month"></h2><button class="arrow" id="next" aria-label="Next week">›</button></div>
   <div id="week"></div><h2 id="date"></h2>
-  <button id="missed" style="width:100%;margin-bottom:10px" hidden></button><div class="card" id="focus" hidden></div><div id="list"></div>
+  <button id="missed" style="width:100%;margin-bottom:10px" hidden></button><div class="card" id="focus" hidden></div><div id="list"></div><button id="fab">+ Add session</button>
 </section>
 <section id="ses" hidden>
   <h2 id="formHead">Add a session</h2>
@@ -97,11 +121,14 @@ form{display:grid;gap:12px}label{font-size:13px;font-weight:600;color:var(--mut)
   <div id="vacList"></div>
   <h2>Alarms</h2>
   <div class="card"><div class="row"><button id="arm">Turn on alarm sound</button><button id="ics">Export 28 days to calendar</button></div><p class="mut" id="alarmMsg">The alarm sound works only while DayPlan is open. For reminders when it's closed, open the exported file with your calendar app. It skips vacations.</p></div>
+  <h2>Appearance</h2>
+  <div class="card"><button id="theme">Use light mode</button></div>
+  <h2>Automatic plan updates</h2>
+  <div class="card"><button id="auto">Get my plan from this site</button><p class="mut" id="autoMsg">Loads plan.json from the site that hosts this app and keeps it up to date. Your notes and ticks stay on this phone.</p></div>
   <h2>Backup</h2>
   <div class="card"><div class="row"><button id="export">Save backup file</button><label class="file">Restore from file<input id="import" type="file" accept=".json,application/json" hidden></label></div><p class="mut" id="backupMsg">Your data is stored only on this phone. Clearing browser data or removing the app can erase it, so save a backup now and then.</p></div>
 </section>
 </main>
-<button class="go" id="fab" aria-label="Add session">+</button>
 <nav><button data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Today</button><button data-tab="ses"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Sessions</button><button data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg>Syllabus</button><button data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg>Learnings</button><button data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg>More</button></nav>
 <div id="banner" hidden role="alert"><div class="t" id="bText"></div><button id="stop">Stop</button></div>
 <script src="app.js"></script>

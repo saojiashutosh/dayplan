@@ -9,7 +9,7 @@ const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const empty=()=>({goal:{name:'',date:''},sessions:[],status:{},logs:[],vacs:[],plan:[],agenda:{},ticks:{}});
 const color=a=>{let h=0;for(const c of String(a))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 48%)`};
-let track='All',openW=new Set(),S=empty(),view=new Date(),editing=null,actx,beep,rang={};
+let openC={},track='All',openW=new Set(),S=empty(),view=new Date(),editing=null,actx,beep,rang={};
 
 function load(){try{const raw=localStorage.getItem(KEY);if(raw)S={...empty(),...JSON.parse(raw)}}catch(e){$('backupMsg').textContent='Saved data could not be read.'}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save. Phone storage may be full or private browsing is on.')}render()}
@@ -19,7 +19,9 @@ const falls=(s,d)=>{const k=iso(d);return s.repeat==='once'?s.date===k:s.days.in
 const on=d=>vacOn(d)?[]:S.sessions.filter(s=>falls(s,d)).sort((a,b)=>a.time.localeCompare(b.time));
 const stat=(d,id)=>S.status[iso(d)]?.[id];
 
-function checks(date,sid){const a=S.agenda[date]?.[sid];if(!a)return'';return'<div class="tasks">'+a.i.map((t,n)=>{const k=date+'|'+sid+'|'+n;return`<label class="task"><input type="checkbox" data-k="${esc(k)}" ${S.ticks[k]?'checked':''}><span>${esc(t)}</span></label>`}).join('')+'</div>'}
+function checks(date,sid){const a=S.agenda[date]?.[sid];if(!a)return'';return'<div class="tasks">'+a.i.map((t,n)=>{const k=date+'|'+sid+'|'+n;let min='',label='',rest=t,m=rest.match(/^(\d+ min) · (.*)$/);if(m){min=m[1];rest=m[2]}m=rest.match(/^([A-Z][^:?]{2,28}): (.*)$/);if(m){label=m[1];rest=m[2]}const head=[label,min].filter(Boolean).join(' · ');return`<label class="task"><input type="checkbox" data-k="${esc(k)}" ${S.ticks[k]?'checked':''}><span>${head?`<em>${esc(head)}</em>`:''}${esc(rest)}</span></label>`}).join('')+'</div>'}
+function fold(date,sid,auto){const a=S.agenda[date]?.[sid];if(!a)return'';const k=date+'|'+sid,done=a.i.filter((_,n)=>S.ticks[k+'|'+n]).length,open=openC[k]??auto;
+  return`<details class="fold" data-card="${esc(k)}" ${open?'open':''}><summary><span><b>${esc(a.title||'What to do')}</b><br><span class="mut">${done} of ${a.i.length} steps done</span></span></summary>${checks(date,sid)}</details>`}
 const left=(date,sid)=>S.agenda[date][sid].i.filter((_,n)=>!S.ticks[date+'|'+sid+'|'+n]).length;
 function syllabus(today){
   const dates=Object.keys(S.agenda).sort();
@@ -50,10 +52,15 @@ function render(){
   const wk=S.plan.find(p=>iso(view)>=p.from&&iso(view)<iso(add(parse(p.from),7)));
   $('focus').hidden=!wk;$('focus').innerHTML=wk?`<div class="t">This week's focus</div><div style="white-space:pre-wrap">${esc(wk.text)}</div>`:'';
   const v=vacOn(view),l=on(view);
-  $('list').innerHTML=v?`<div class="card empty"><div class="t">Day off${v.why?': '+esc(v.why):''}</div>No sessions. Your streak is safe.</div>`:l.length?l.map(s=>{const st=stat(view,s.id)||'';return`<div class="card" style="--c:${color(s.area)}"><div class="ses ${st}"><div class="time">${esc(s.time)}</div><div class="body"><div class="t">${esc(s.name)}</div><span class="chip">${esc(s.area)}</span><span class="mut">${+s.dur} min</span> <button class="link" data-id="${esc(s.id)}" data-st="skip">${st==='skip'?'Skipped, undo':'Skip'}</button></div><button class="check" data-id="${esc(s.id)}" data-st="done" aria-pressed="${st==='done'}" aria-label="Mark ${esc(s.name)} done">${st==='done'?'✓':''}</button></div>${checks(iso(view),s.id)}</div>`}).join(''):'<div class="card empty"><div class="t">Nothing planned</div>Tap + to add a session.</div>';
+  $('list').innerHTML=v?`<div class="card empty"><div class="t">Day off${v.why?': '+esc(v.why):''}</div>No sessions. Your streak is safe.</div>`:l.length?l.map(s=>{const st=stat(view,s.id)||'',first=l.find(x=>!stat(view,x.id)&&S.agenda[iso(view)]?.[x.id]);return`<div class="card" style="--c:${color(s.area)}"><div class="ses ${st}"><div class="time">${esc(s.time)}</div><div class="body"><div class="t">${esc(s.name)}</div><span class="chip">${esc(s.area)}</span><span class="mut">${+s.dur} min</span> <button class="link" data-id="${esc(s.id)}" data-st="skip">${st==='skip'?'Skipped, undo':'Skip'}</button></div><button class="check" data-id="${esc(s.id)}" data-st="done" aria-pressed="${st==='done'}" aria-label="Mark ${esc(s.name)} done">${st==='done'?'✓':''}</button></div>${fold(iso(view),s.id,first===s)}</div>`}).join(''):'<div class="card empty"><div class="t">Nothing planned</div>Tap Add session below.</div>';
   const t0=iso(today);let missed=0;for(const d in S.agenda)if(d<t0&&!vacOn(parse(d)))for(const sid in S.agenda[d])missed+=left(d,sid);
   $('missed').hidden=!missed||iso(view)!==t0;$('missed').textContent=`${missed} tasks left from earlier days. Open syllabus`;
   syllabus(today);
+  const h=now.getHours(),part=h<5?'night':h<11?'morning':h<17?'day':h<20?'evening':'night';
+  $('hero').dataset.time=part;$('greet').textContent=h<5?'Still up? Rest soon':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night';
+  const lines=['One small step is enough to begin.','Slow is fine. Showing up counts.','Start with the first 10 minutes.','You are further along than yesterday.','Breathe. One task at a time.','Rest is part of the plan too.','Ek pail pudhe, roz.'];
+  $('line').textContent=lines[Math.floor(today/864e5)%lines.length];
+  if(l.length&&l.every(s=>stat(view,s.id)==='done'))$('list').insertAdjacentHTML('afterbegin','<div class="card party"><div class="t">All done for this day</div><div class="mut">Chhan! Close the app and enjoy your time.</div></div>');
   $('fab').hidden=!!v||$('today').hidden;
   const live=S.sessions.filter(s=>s.repeat==='once'?s.date>=iso(today):!s.until);
   $('tpl').innerHTML=live.map(s=>`<div class="card" style="--c:${color(s.area)}"><div class="row between"><span class="t">${esc(s.name)}</span><span class="t">${esc(s.time)}</span></div><span class="chip">${esc(s.area)}</span><span class="mut">${s.repeat==='once'?esc(s.date):s.days.map(i=>DN[i]).join(', ')} · ${+s.dur} min</span><div class="row actions"><button data-edit="${esc(s.id)}">Edit</button><button data-rm="${esc(s.id)}">Delete</button></div></div>`).join('')||'<div class="card empty">No sessions yet. Add your first one above.</div>';
@@ -81,7 +88,7 @@ document.addEventListener('click',e=>{
   else if(d.vac&&sure(b)){S.vacs.splice(+d.vac,1);save()}
 });
 document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(!k)return;if(e.target.checked)S.ticks[k]=1;else delete S.ticks[k];save()});
-document.addEventListener('toggle',e=>{const w=e.target.dataset?.week;if(w)openW[e.target.open?'add':'delete'](w)},true);
+document.addEventListener('toggle',e=>{const c=e.target.dataset?.card;if(c)openC[c]=e.target.open;const w=e.target.dataset?.week;if(w)openW[e.target.open?'add':'delete'](w)},true);
 $('missed').onclick=()=>tab('plan');
 $('prev').onclick=()=>{view=add(view,-7);render()};$('next').onclick=()=>{view=add(view,7);render()};
 $('fab').onclick=()=>{resetForm();$('sRepeat').value='once';repeatUI();tab('ses')};
@@ -96,17 +103,28 @@ $('lForm').onsubmit=e=>{e.preventDefault();S.logs.push({id:uid(),date:iso(new Da
 $('gForm').onsubmit=e=>{e.preventDefault();S.goal={name:$('gName').value.trim(),date:$('gDate').value};save()};
 $('vForm').onsubmit=e=>{e.preventDefault();let a=$('vFrom').value,b=$('vTo').value;if(b<a)[a,b]=[b,a];S.vacs.push({from:a,to:b,why:$('vWhy').value});save();e.target.reset()};
 
+// Everything on screen is built from the plan data, so a new plan never needs new code.
+function applyPlan(x){
+  x.sessions.forEach(s=>{s.dur=+s.dur;s.start||=iso(new Date())});
+  S.sessions=[...S.sessions.filter(s=>!/^[sp]\d+$/.test(s.id)),...x.sessions];S.plan=x.plan||[];S.agenda=x.agenda||{};
+  if(x.goal?.name)S.goal=x.goal;
+  $('gName').value=S.goal.name;$('gDate').value=S.goal.date;save()}
+async function syncPlan(){
+  if(!S.auto)return false;
+  try{const r=await fetch('plan.json',{cache:'no-store'});if(!r.ok)return false;const text=await r.text(),x=JSON.parse(text);
+    if(x.kind!=='plan'||!Array.isArray(x.sessions))return false;
+    if(text!==S.planText){S.planText=text;applyPlan(x)}return true}catch(e){return false}}
+$('auto').onclick=async()=>{S.auto=!S.auto;S.planText='';save();
+  if(S.auto&&!await syncPlan()){S.auto=false;save();$('autoMsg').textContent='No plan file found on this site, or you are offline.';return}
+  $('autoMsg').textContent=S.auto?'Plan loaded. It now updates when you open the app.':'Automatic updates are off. Your current plan stays.';autoLabel()};
+const autoLabel=()=>$('auto').textContent=S.auto?'Turn off automatic plan updates':'Get my plan from this site';
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
 $('export').onclick=()=>download('dayplan-backup-'+iso(new Date())+'.json',JSON.stringify(S),'application/json');
 $('import').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const x=JSON.parse(await f.text());
     if(!x.goal||!['sessions','logs','vacs','plan'].every(k=>Array.isArray(x[k])))throw 0;
     if(!x.sessions.every(s=>s.id&&typeof s.time==='string'&&Array.isArray(s.days)&&+s.dur>0))throw 0;
-    if(x.kind==='plan'){
-      // A plan file updates the plan and keeps notes, vacations, ticks and your own sessions.
-      x.sessions.forEach(s=>s.dur=+s.dur);
-      S.sessions=[...S.sessions.filter(s=>!/^[sp]\d+$/.test(s.id)),...x.sessions];S.goal=x.goal;S.plan=x.plan;S.agenda=x.agenda||{};
-      $('gName').value=S.goal.name;$('gDate').value=S.goal.date;openW=new Set([x.plan[0]?.from]);save();$('backupMsg').textContent='Plan loaded. Open Today or Syllabus.';return}
+    if(x.kind==='plan'){applyPlan(x);$('backupMsg').textContent='Plan loaded. Open Today or Syllabus.';return}
     if((S.sessions.length||S.logs.length)&&!confirm('Replace everything on this phone with this file?'))return;
     x.sessions.forEach(s=>{s.dur=+s.dur;s.start||=iso(new Date())});S={...empty(),...x};$('gName').value=S.goal.name;$('gDate').value=S.goal.date;save();$('backupMsg').textContent='Restored.'}
   catch(err){$('backupMsg').textContent='That file is not a DayPlan backup.'}};
@@ -126,5 +144,8 @@ let seen=iso(new Date());document.addEventListener('visibilitychange',()=>{if(!d
 
 $('days').innerHTML=DN.map((n,i)=>`<label><input type="checkbox" value="${i}" aria-label="${n}"><span>${n}</span></label>`).join('');
 load();{const n=new Date();openW.add(iso(add(n,-((n.getDay()+6)%7))))}$('gName').value=S.goal.name;$('gDate').value=S.goal.date;resetForm();tab('today');render();
-navigator.storage?.persist?.();
+function theme(){const light=S.theme==='light';document.documentElement.dataset.theme=light?'light':'dark';$('theme').textContent=light?'Use dark mode':'Use light mode';document.querySelector('meta[name=theme-color]').content=light?'#f4f3fb':'#14152a'}
+$('theme').onclick=()=>{S.theme=S.theme==='light'?'dark':'light';save();theme()};theme();
+navigator.storage?.persist?.();autoLabel();syncPlan();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPlan()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
