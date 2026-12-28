@@ -8,31 +8,60 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#eef3f2;--card:#fff;--ink:#12302f;--mut:#56706e;--line:#cfdcda;--acc:#0b7a6f;--on:#fff;--warn:#a4540a;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#0c1918;--card:#132625;--ink:#e3efed;--mut:#93aeab;--line:#284341;--acc:#4cc9b8;--on:#06201d}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
-header,nav,main{max-width:640px;margin:0 auto;padding:0 16px}h1{font-size:30px;margin:14px 0 2px;line-height:1.1;overflow-wrap:anywhere}h2{font-size:18px;margin:20px 0 8px}
-.mut{color:var(--mut);font-size:13px}nav{display:flex;gap:4px;position:sticky;top:0;background:var(--bg);padding-top:8px;padding-bottom:8px}nav button{flex:1;padding:9px 2px}
-nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
-button,input,select,textarea,.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
-button,.file{cursor:pointer;font-weight:500}button.go{background:var(--acc);color:var(--on);border-color:var(--acc)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;overflow-wrap:anywhere}
-.ses{border-left:5px solid var(--c)}.done .t{text-decoration:line-through;color:var(--mut)}.skip{opacity:.55}.t{font-weight:600}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
-form{display:grid;gap:8px}label{font-size:13px;color:var(--mut);display:grid;gap:3px}input,select,textarea{width:100%;min-width:0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#days{display:flex;gap:4px;flex-wrap:wrap}#days label{display:flex;align-items:center;color:var(--ink)}#days input{width:auto}
-#banner{position:fixed;left:12px;right:12px;bottom:12px;background:var(--warn);color:#fff;border-radius:12px;padding:14px}
+:root{--bg:#f3f6f6;--card:#fff;--ink:#102a29;--mut:#5d7473;--line:#e0e9e8;--acc:#0b7a6f;--soft:#e2f1ef;--on:#fff;--warn:#a4540a;--hero1:#0b7a6f;--hero2:#0f4f57;--sh:0 1px 2px #0b2a2912,0 4px 14px #0b2a290d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1515;--card:#132221;--ink:#e6f1ef;--mut:#90aaa7;--line:#243a38;--acc:#4cc9b8;--soft:#17332f;--on:#05201c;--hero1:#12655c;--hero2:#0d3a41;--sh:none;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 calc(160px + env(safe-area-inset-bottom))}
+header,main{max-width:600px;margin:0 auto;padding:0 16px}
+.hero{margin-top:12px;padding:18px;border-radius:22px;color:#fff;background:linear-gradient(135deg,var(--hero1),var(--hero2));display:flex;gap:14px;align-items:center;justify-content:space-between}
+h1{font-size:24px;margin:0 0 6px;line-height:1.15;overflow-wrap:anywhere}#stats{font-size:13px;opacity:.85}
+#ring{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--p,0)*1%),#ffffff33 0)}
+#ring span{width:60px;height:60px;border-radius:50%;background:var(--hero2);display:grid;place-items:center;font-weight:700;font-size:15px}
+h2{font-size:17px;margin:22px 2px 10px}.mut{color:var(--mut);font-size:13px}
+button,input,select,textarea,.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px}
+input,select,textarea{width:100%;min-width:0;background:var(--bg)}
+button,.file{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+button.go{background:var(--acc);color:var(--on);border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--sh);overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between;flex-wrap:nowrap}.t{font-weight:650}
+.card>button,.actions button{min-height:36px;padding:6px 12px;font-size:13px}.actions{margin-top:10px}
+#month{font-size:17px;margin:0}.arrow{width:44px;padding:0;border-radius:50%}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}
+#week button{flex-direction:column;padding:8px 0;font-size:11px;color:var(--mut);line-height:1.3}
+#week b{font-size:16px;color:var(--ink)}#week i{width:5px;height:5px;border-radius:50%;margin-top:3px}
+#week i.has{background:var(--c,var(--acc))}#week button.today{border-color:var(--acc)}
+#week button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}#week button[aria-pressed=true] b{color:var(--on)}#week button[aria-pressed=true] i.has{background:var(--on)}
+#focus{background:var(--soft);border-color:transparent;box-shadow:none}
+.ses{display:flex;gap:12px;align-items:center}.ses .time{flex:none;width:48px;font-weight:700;font-variant-numeric:tabular-nums}
+.ses .body{flex:1;min-width:0}.chip{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;margin-right:6px;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.ses .check{flex:none;width:46px;height:46px;border-radius:50%;padding:0;border:2px solid var(--c);font-size:20px}
+.ses.done .check{background:var(--c);color:#fff}.ses.done .t{text-decoration:line-through;color:var(--mut)}.ses.skip .body,.ses.skip .time{opacity:.45}
+.link{background:none;border:0;min-height:28px;padding:0 6px;font-size:13px;color:var(--mut);text-decoration:underline}
+.empty{text-align:center;padding:26px 16px;color:var(--mut)}
+#fab{position:fixed;right:max(16px,calc(50% - 284px));bottom:calc(82px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;font-size:30px;box-shadow:0 8px 20px #0004;z-index:3}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:4}
+nav button{flex:1;max-width:110px;flex-direction:column;gap:2px;border:0;background:none;padding:6px 0;font-size:11px;color:var(--mut)}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;padding:0}
+nav button[aria-selected=true]{color:var(--acc);background:var(--soft)}
+form{display:grid;gap:12px}label{font-size:13px;font-weight:600;color:var(--mut);display:grid;gap:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}#days label{display:block;position:relative}
+#days input{position:absolute;opacity:0;width:100%;height:100%;margin:0;min-height:0}
+#days span{display:grid;place-items:center;height:42px;border:1px solid var(--line);border-radius:12px;font-size:12px}
+#days input:checked+span{background:var(--acc);border-color:var(--acc);color:var(--on)}#days input:focus-visible+span{outline:2px solid var(--acc)}
+.now{border:2px solid var(--acc)}
+#banner{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--warn);color:#fff;border-radius:18px;padding:16px;z-index:6}#banner button{color:#102a29;background:#fff;margin-top:8px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><h1 id="count">DayPlan</h1><div class="mut" id="stats"></div></header>
-<nav><button data-tab="today">Today</button><button data-tab="ses">Sessions</button><button data-tab="plan">Plan</button><button data-tab="log">Learnings</button><button data-tab="more">More</button></nav>
+<header><div class="hero"><div><h1 id="count">DayPlan</h1><div id="stats"></div></div><div id="ring" role="img"><span id="pct"></span></div></div></header>
 <main>
 <section id="today">
-  <div class="row between"><button id="prev" aria-label="Previous day">‹</button><h2 id="date"></h2><button id="next" aria-label="Next day">›</button></div>
+  <div class="row between" style="margin-top:18px"><button class="arrow" id="prev" aria-label="Previous week">‹</button><h2 id="month"></h2><button class="arrow" id="next" aria-label="Next week">›</button></div>
+  <div id="week"></div><h2 id="date"></h2>
   <div class="card" id="focus" hidden></div><div id="list"></div>
-  <button class="go" id="quick">+ Add session</button>
 </section>
 <section id="ses" hidden>
   <h2 id="formHead">Add a session</h2>
@@ -70,6 +99,8 @@ form{display:grid;gap:8px}label{font-size:13px;color:var(--mut);display:grid;gap
   <div class="card"><div class="row"><button id="export">Save backup file</button><label class="file">Restore from file<input id="import" type="file" accept=".json,application/json" hidden></label></div><p class="mut" id="backupMsg">Your data is stored only on this phone. Clearing browser data or removing the app can erase it, so save a backup now and then.</p></div>
 </section>
 </main>
+<button class="go" id="fab" aria-label="Add session">+</button>
+<nav><button data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Today</button><button data-tab="ses"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Sessions</button><button data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg>Plan</button><button data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg>Learnings</button><button data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg>More</button></nav>
 <div id="banner" hidden role="alert"><div class="t" id="bText"></div><button id="stop">Stop</button></div>
 <script src="app.js"></script>
 </body>

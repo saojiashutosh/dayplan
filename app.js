@@ -26,24 +26,28 @@ function render(){
   let done=0,all=0;const mon=add(today,-((today.getDay()+6)%7));
   for(let i=0;i<7;i++){const d=add(mon,i);on(d).forEach(s=>{all+=s.dur;if(stat(d,s.id)==='done')done+=s.dur})}
   let streak=0;for(let i=0;i<365;i++){const d=add(today,-i),l=on(d);if(!l.length)continue;if(l.some(s=>stat(d,s.id)==='done'))streak++;else if(i)break}
-  $('stats').textContent=`This week: ${(done/60).toFixed(1)} of ${(all/60).toFixed(1)} hours. Streak: ${streak}.`;
+  $('stats').textContent=`${(done/60).toFixed(1)} of ${(all/60).toFixed(1)} h this week · ${streak}-day streak`;
+  const td=on(today),pct=td.length?Math.round(td.filter(s=>stat(today,s.id)==='done').length/td.length*100):0;
+  $('ring').style.setProperty('--p',pct);$('pct').textContent=pct+'%';$('ring').setAttribute('aria-label',pct+'% of today done');
+  const first=add(view,-((view.getDay()+6)%7));
+  $('month').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  $('week').innerHTML=Array.from({length:7},(_,i)=>{const d=add(first,i),l=on(d),k=iso(d);return`<button data-day="${k}" class="${k===iso(today)?'today':''}" aria-pressed="${k===iso(view)}" aria-label="${esc(nice(d))}, ${l.length} sessions">${DN[d.getDay()]}<b>${d.getDate()}</b><i class="${l.length?'has':''}"></i></button>`}).join('');
 
   $('date').textContent=(iso(view)===iso(today)?'Today, ':'')+nice(view);
   const wk=S.plan.find(p=>iso(view)>=p.from&&iso(view)<iso(add(parse(p.from),7)));
   $('focus').hidden=!wk;$('focus').innerHTML=wk?`<div class="t">This week's focus</div><div style="white-space:pre-wrap">${esc(wk.text)}</div>`:'';
   const v=vacOn(view),l=on(view);
-  $('list').innerHTML=v?`<div class="card"><div class="t">Day off${v.why?': '+esc(v.why):''}</div><div class="mut">No sessions. Your streak is safe.</div></div>`:l.length?l.map(s=>{const st=stat(view,s.id)||'';return`<div class="card ses ${st}" style="--c:${color(s.area)}"><div class="row between"><span class="t">${esc(s.name)}</span><span class="mut">${esc(s.time)}, ${+s.dur} min</span></div><div class="mut">${esc(s.area)}</div><div class="row"><button data-id="${esc(s.id)}" data-st="done" class="${st==='done'?'go':''}">${st==='done'?'Done ✓':'Mark done'}</button><button data-id="${esc(s.id)}" data-st="skip">${st==='skip'?'Skipped':'Skip'}</button></div></div>`}).join(''):'<div class="card mut">Nothing planned for this day.</div>';
-  $('quick').hidden=!!v;
-
+  $('list').innerHTML=v?`<div class="card empty"><div class="t">Day off${v.why?': '+esc(v.why):''}</div>No sessions. Your streak is safe.</div>`:l.length?l.map(s=>{const st=stat(view,s.id)||'';return`<div class="card ses ${st}" style="--c:${color(s.area)}"><div class="time">${esc(s.time)}</div><div class="body"><div class="t">${esc(s.name)}</div><span class="chip">${esc(s.area)}</span><span class="mut">${+s.dur} min</span> <button class="link" data-id="${esc(s.id)}" data-st="skip">${st==='skip'?'Skipped, undo':'Skip'}</button></div><button class="check" data-id="${esc(s.id)}" data-st="done" aria-pressed="${st==='done'}" aria-label="Mark ${esc(s.name)} done">${st==='done'?'✓':''}</button></div>`}).join(''):'<div class="card empty"><div class="t">Nothing planned</div>Tap + to add a session.</div>';
+  $('fab').hidden=!!v||$('today').hidden;
   const live=S.sessions.filter(s=>s.repeat==='once'?s.date>=iso(today):!s.until);
-  $('tpl').innerHTML=live.map(s=>`<div class="card ses" style="--c:${color(s.area)}"><div class="t">${esc(s.name)}</div><div class="mut">${esc(s.area)} · ${s.repeat==='once'?esc(s.date):s.days.map(i=>DN[i]).join(', ')} at ${esc(s.time)}, ${+s.dur} min</div><div class="row"><button data-edit="${esc(s.id)}">Edit</button><button data-rm="${esc(s.id)}">Delete</button></div></div>`).join('')||'<div class="mut">No sessions yet. Add your first one above.</div>';
+  $('tpl').innerHTML=live.map(s=>`<div class="card" style="--c:${color(s.area)}"><div class="row between"><span class="t">${esc(s.name)}</span><span class="t">${esc(s.time)}</span></div><span class="chip">${esc(s.area)}</span><span class="mut">${s.repeat==='once'?esc(s.date):s.days.map(i=>DN[i]).join(', ')} · ${+s.dur} min</span><div class="row actions"><button data-edit="${esc(s.id)}">Edit</button><button data-rm="${esc(s.id)}">Delete</button></div></div>`).join('')||'<div class="card empty">No sessions yet. Add your first one above.</div>';
   $('areas').innerHTML=[...new Set(['Study','Practice','Project','Exercise',...S.sessions.map(s=>s.area)])].map(a=>`<option value="${esc(a)}">`).join('');
-  $('planList').innerHTML=[...S.plan].sort((a,b)=>a.from.localeCompare(b.from)).map(p=>`<div class="card"><div class="t">From ${esc(nice(parse(p.from)))}</div><div style="white-space:pre-wrap">${esc(p.text)}</div><button data-plan="${esc(p.from)}">Delete</button></div>`).join('');
+  $('planList').innerHTML=[...S.plan].sort((a,b)=>a.from.localeCompare(b.from)).map(p=>`<div class="card ${iso(today)>=p.from&&iso(today)<iso(add(parse(p.from),7))?'now':''}"><div class="t">From ${esc(nice(parse(p.from)))}</div><div style="white-space:pre-wrap">${esc(p.text)}</div><button data-plan="${esc(p.from)}">Delete</button></div>`).join('');
   const q=$('search').value.toLowerCase();
   $('logList').innerHTML=[...S.logs].reverse().filter(x=>(x.topic+' '+x.text).toLowerCase().includes(q)).map(x=>`<div class="card"><div class="row between"><span class="t">${esc(x.topic)}</span><span class="mut">${esc(x.date)}</span></div><div style="white-space:pre-wrap">${esc(x.text)}</div><button data-log="${esc(x.id)}">Delete</button></div>`).join('')||'<div class="mut">No learnings yet.</div>';
   $('vacList').innerHTML=S.vacs.map((x,i)=>`<div class="card row between"><span><b>${esc(x.why||'Day off')}</b><br><span class="mut">${esc(x.from)} to ${esc(x.to)}</span></span><button data-vac="${i}">Delete</button></div>`).join('');
 }
-function tab(n){for(const t of['today','ses','plan','log','more'])$(t).hidden=t!==n;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));scrollTo(0,0)}
+function tab(n){for(const t of['today','ses','plan','log','more'])$(t).hidden=t!==n;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));scrollTo(0,0);render()}
 function repeatUI(){const once=$('sRepeat').value==='once';$('days').hidden=once;$('dateWrap').hidden=!once}
 function resetForm(){editing=null;$('sForm').reset();$('formHead').textContent='Add a session';$('formMsg').textContent='';$('sDate').value=iso(view);$('sTime').value='19:00';$('sDur').value=45;document.querySelectorAll('#days input').forEach(c=>c.checked=+c.value===view.getDay());repeatUI()}
 function sure(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Tap again to delete';return false}
@@ -51,6 +55,7 @@ function sure(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='T
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab)tab(d.tab);
+  else if(d.day){view=parse(d.day);render()}
   else if(d.st){const day=S.status[iso(view)]||={};day[d.id]=day[d.id]===d.st?'':d.st;save()}
   else if(d.edit){const s=S.sessions.find(s=>s.id===d.edit);editing=s.id;$('formHead').textContent='Edit session';$('sName').value=s.name;$('sArea').value=s.area;$('sRepeat').value=s.repeat;$('sTime').value=s.time;$('sDur').value=s.dur;$('sDate').value=s.date||iso(view);document.querySelectorAll('#days input').forEach(c=>c.checked=(s.days||[]).includes(+c.value));repeatUI();scrollTo(0,0)}
   else if(d.rm&&sure(b)){const s=S.sessions.find(s=>s.id===d.rm);if(s.repeat==='weekly')s.until=iso(add(new Date(),-1));else S.sessions=S.sessions.filter(x=>x!==s);save()}
@@ -58,8 +63,8 @@ document.addEventListener('click',e=>{
   else if(d.log&&sure(b)){S.logs=S.logs.filter(x=>x.id!==d.log);save()}
   else if(d.vac&&sure(b)){S.vacs.splice(+d.vac,1);save()}
 });
-$('prev').onclick=()=>{view=add(view,-1);render()};$('next').onclick=()=>{view=add(view,1);render()};
-$('quick').onclick=()=>{resetForm();$('sRepeat').value='once';repeatUI();tab('ses')};
+$('prev').onclick=()=>{view=add(view,-7);render()};$('next').onclick=()=>{view=add(view,7);render()};
+$('fab').onclick=()=>{resetForm();$('sRepeat').value='once';repeatUI();tab('ses')};
 $('clear').onclick=resetForm;$('sRepeat').onchange=repeatUI;$('search').oninput=render;
 $('sForm').onsubmit=e=>{e.preventDefault();const repeat=$('sRepeat').value,days=[...document.querySelectorAll('#days input:checked')].map(c=>+c.value),date=$('sDate').value;
   if(repeat==='weekly'&&!days.length){$('formMsg').textContent='Pick at least one day.';return}
@@ -94,7 +99,7 @@ $('arm').onclick=()=>{actx||=new AudioContext();actx.resume();ring();$('arm').te
 setInterval(()=>{const n=new Date(),t=pad(n.getHours())+':'+pad(n.getMinutes());for(const s of on(n)){const k=iso(n)+s.id+t;if(s.time===t&&!rang[k]){rang[k]=1;$('bText').textContent='Time for '+s.name;$('banner').hidden=false;if(actx&&!beep){beep=setInterval(ring,900);setTimeout(()=>{clearInterval(beep);beep=null},60000)}}}},10000);
 let seen=iso(new Date());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(new Date())!==seen){seen=iso(new Date());view=new Date();render()}});
 
-$('days').innerHTML=DN.map((n,i)=>`<label><input type="checkbox" value="${i}">${n}</label>`).join('');
+$('days').innerHTML=DN.map((n,i)=>`<label><input type="checkbox" value="${i}" aria-label="${n}"><span>${n}</span></label>`).join('');
 load();$('gName').value=S.goal.name;$('gDate').value=S.goal.date;resetForm();tab('today');render();
 navigator.storage?.persist?.();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
